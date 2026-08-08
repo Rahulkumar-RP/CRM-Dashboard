@@ -8,20 +8,37 @@ import {
   ChevronRight,
   Search,
   SlidersHorizontal,
+  Pencil,
+  Trash2,
 } from "lucide-react";
 
-import { useCustomers } from "@/hooks/use-customers";
+import {
+  useCustomers,
+  useUpdateCustomer,
+  useDeleteCustomer,
+} from "@/hooks/use-customers";
+
 import type { Customer } from "@/types/customer";
 
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+
+import { Label } from "@/components/ui/label";
 
 type SortKey = "name" | "email" | "lastContactDate";
 
@@ -30,9 +47,24 @@ const PAGE_SIZES = [10, 25, 50];
 export default function CustomerTable() {
   const { data, isLoading, isError } = useCustomers();
 
+  const updateCustomer = useUpdateCustomer();
+  const deleteCustomer = useDeleteCustomer();
+
   const [search, setSearch] = useState("");
   const [sortKey, setSortKey] = useState<SortKey>("name");
   const [sortAsc, setSortAsc] = useState(true);
+
+  const [editingCustomer, setEditingCustomer] = useState<Customer | null>(null);
+
+  const [editForm, setEditForm] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    company: "",
+    status: "prospect" as Customer["status"],
+    lastContactDate: "",
+    notes: "",
+  });
 
   const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
   const [selectedCompanies, setSelectedCompanies] = useState<string[]>([]);
@@ -144,6 +176,52 @@ export default function CustomerTable() {
     setPage(1);
   }
 
+  function startEditing(customer: Customer) {
+    setEditingCustomer(customer);
+
+    setEditForm({
+      name: customer.name,
+      email: customer.email,
+      phone: customer.phone,
+      company: customer.company,
+      status: customer.status,
+      lastContactDate: customer.lastContactDate,
+      notes: customer.notes ?? "",
+    });
+  }
+
+  function handleEditSubmit(event: React.FormEvent) {
+    event.preventDefault();
+
+    if (!editingCustomer) {
+      return;
+    }
+
+    updateCustomer.mutate(
+      {
+        id: editingCustomer.id,
+        data: editForm,
+      },
+      {
+        onSuccess: () => {
+          setEditingCustomer(null);
+        },
+      },
+    );
+  }
+
+  function handleDelete(id: string) {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this customer?",
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    deleteCustomer.mutate(id);
+  }
+
   if (isLoading) {
     return (
       <div className="rounded-lg border p-8 text-center">
@@ -178,7 +256,6 @@ export default function CustomerTable() {
           />
         </div>
 
-        {/* Status Filter */}
         {/* Status Filter */}
         <Popover>
           <PopoverTrigger className="inline-flex h-8 items-center justify-center rounded-lg border border-border bg-background px-3 text-sm font-medium hover:bg-muted">
@@ -238,6 +315,7 @@ export default function CustomerTable() {
             </div>
           </PopoverContent>
         </Popover>
+
         {/* Clear Filters */}
         {activeFilterCount > 0 && (
           <Button variant="ghost" onClick={clearFilters}>
@@ -316,18 +394,25 @@ export default function CustomerTable() {
                     ))}
                 </button>
               </th>
+
+              <th className="px-4 py-3 text-left">Actions</th>
             </tr>
           </thead>
 
           <tbody>
             {paginatedCustomers.map((customer) => (
-              <CustomerRow key={customer.id} customer={customer} />
+              <CustomerRow
+                key={customer.id}
+                customer={customer}
+                onEdit={startEditing}
+                onDelete={handleDelete}
+              />
             ))}
 
             {paginatedCustomers.length === 0 && (
               <tr>
                 <td
-                  colSpan={6}
+                  colSpan={7}
                   className="px-4 py-10 text-center text-muted-foreground"
                 >
                   No customers found.
@@ -393,11 +478,172 @@ export default function CustomerTable() {
           </Button>
         </div>
       </div>
+
+      {/* Edit Customer Dialog */}
+      <Dialog
+        open={editingCustomer !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setEditingCustomer(null);
+          }
+        }}
+      >
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Edit Customer</DialogTitle>
+          </DialogHeader>
+
+          <form onSubmit={handleEditSubmit} className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="edit-name">Name *</Label>
+
+                <Input
+                  id="edit-name"
+                  value={editForm.name}
+                  onChange={(e) =>
+                    setEditForm({
+                      ...editForm,
+                      name: e.target.value,
+                    })
+                  }
+                  required
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="edit-email">Email *</Label>
+
+                <Input
+                  id="edit-email"
+                  type="email"
+                  value={editForm.email}
+                  onChange={(e) =>
+                    setEditForm({
+                      ...editForm,
+                      email: e.target.value,
+                    })
+                  }
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="edit-phone">Phone *</Label>
+
+                <Input
+                  id="edit-phone"
+                  value={editForm.phone}
+                  onChange={(e) =>
+                    setEditForm({
+                      ...editForm,
+                      phone: e.target.value,
+                    })
+                  }
+                  required
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="edit-company">Company *</Label>
+
+                <Input
+                  id="edit-company"
+                  value={editForm.company}
+                  onChange={(e) =>
+                    setEditForm({
+                      ...editForm,
+                      company: e.target.value,
+                    })
+                  }
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="edit-status">Status</Label>
+
+              <select
+                id="edit-status"
+                value={editForm.status}
+                onChange={(e) =>
+                  setEditForm({
+                    ...editForm,
+                    status: e.target.value as Customer["status"],
+                  })
+                }
+                className="flex h-9 w-full rounded-lg border border-input bg-background px-3 text-sm"
+              >
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+                <option value="prospect">Prospect</option>
+              </select>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="edit-lastContactDate">Last Contact Date</Label>
+
+              <Input
+                id="edit-lastContactDate"
+                type="date"
+                value={editForm.lastContactDate}
+                onChange={(e) =>
+                  setEditForm({
+                    ...editForm,
+                    lastContactDate: e.target.value,
+                  })
+                }
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="edit-notes">Notes</Label>
+
+              <textarea
+                id="edit-notes"
+                value={editForm.notes}
+                onChange={(e) =>
+                  setEditForm({
+                    ...editForm,
+                    notes: e.target.value,
+                  })
+                }
+                className="min-h-20 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none"
+              />
+            </div>
+
+            <div className="flex justify-end gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setEditingCustomer(null)}
+              >
+                Cancel
+              </Button>
+
+              <Button type="submit" disabled={updateCustomer.isPending}>
+                {updateCustomer.isPending ? "Saving..." : "Save Changes"}
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
 
-function CustomerRow({ customer }: { customer: Customer }) {
+function CustomerRow({
+  customer,
+  onEdit,
+  onDelete,
+}: {
+  customer: Customer;
+  onEdit: (customer: Customer) => void;
+  onDelete: (id: string) => void;
+}) {
   return (
     <tr className="border-b last:border-0 hover:bg-muted/30">
       <td className="px-4 py-3 font-medium">{customer.name}</td>
@@ -413,6 +659,28 @@ function CustomerRow({ customer }: { customer: Customer }) {
       </td>
 
       <td className="px-4 py-3">{customer.lastContactDate}</td>
+
+      <td className="px-4 py-3">
+        <div className="flex items-center gap-2">
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            title="Edit customer"
+            onClick={() => onEdit(customer)}
+          >
+            <Pencil />
+          </Button>
+
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            title="Delete customer"
+            onClick={() => onDelete(customer.id)}
+          >
+            <Trash2 />
+          </Button>
+        </div>
+      </td>
     </tr>
   );
 }

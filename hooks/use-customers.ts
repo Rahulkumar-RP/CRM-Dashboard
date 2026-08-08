@@ -1,31 +1,31 @@
-"use client"
+"use client";
 
 import {
   useMutation,
   useQuery,
   useQueryClient,
-} from "@tanstack/react-query"
+} from "@tanstack/react-query";
 
 import {
   fetchCustomers,
   createCustomer,
   updateCustomer,
   deleteCustomer,
-} from "@/lib/api"
+} from "@/lib/api";
 
-import type { Customer } from "@/types/customer"
+import type { Customer } from "@/types/customer";
 
-const CUSTOMER_KEY = ["customers"]
+const CUSTOMER_KEY = ["customers"];
 
 export function useCustomers() {
   return useQuery({
     queryKey: CUSTOMER_KEY,
     queryFn: fetchCustomers,
-  })
+  });
 }
 
 export function useCreateCustomer() {
-  const queryClient = useQueryClient()
+  const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: (customer: Customer) =>
@@ -34,33 +34,33 @@ export function useCreateCustomer() {
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: CUSTOMER_KEY,
-      })
+      });
     },
-  })
+  });
 }
 
 export function useUpdateCustomer() {
-  const queryClient = useQueryClient()
+  const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: ({
       id,
       data,
     }: {
-      id: string
-      data: Partial<Customer>
+      id: string;
+      data: Partial<Customer>;
     }) => updateCustomer(id, data),
 
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: CUSTOMER_KEY,
-      })
+      });
     },
-  })
+  });
 }
 
 export function useDeleteCustomer() {
-  const queryClient = useQueryClient()
+  const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: (id: string) =>
@@ -69,7 +69,7 @@ export function useDeleteCustomer() {
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: CUSTOMER_KEY,
-      })
+      });
     },
-  })
+  });
 }
