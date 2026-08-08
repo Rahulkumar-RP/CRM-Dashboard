@@ -1,36 +1,172 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+CRM Dashboard
 
-## Getting Started
+An Advanced Customer Relationship Management (CRM) Dashboard built withNext.js, React, TypeScript, Tailwind CSS, shadcn/ui, and TanStack Query.
 
-First, run the development server:
+Features
 
-```bash
+Customer Management
+
+Customer list with name, email, phone, company, status, and lastcontact date
+
+Add new customers
+
+View complete customer details in a modal
+
+Edit existing customers
+
+Delete customers with confirmation
+
+Automatic customer list refresh after CRUD operations
+
+Search, Sorting & Pagination
+
+Real-time customer search across name, email, and company
+
+Sortable customer columns
+
+Ascending/descending sorting
+
+Pagination with 10, 25, and 50 rows per page
+
+Previous/Next page controls
+
+Search, filters, sorting, and pagination work together
+
+Advanced Filtering
+
+Filter by customer status
+
+Filter by company
+
+Filter by phone number
+
+Filter by email
+
+Filter by last-contact date range
+
+Multiple filters can be combined
+
+Active filter count
+
+Clear all filters
+
+Predefined filters such as Active Customers and Recent Contacts
+
+Save and reuse custom filter combinations
+
+Drag & Drop
+
+Reorder customer rows using dnd-kit
+
+No native HTML drag-and-drop API
+
+Forms & Validation
+
+Required field validation
+
+Email format validation
+
+Phone format validation
+
+Disabled submit state while saving
+
+Success/error feedback after operations
+
+UI & Accessibility
+
+Responsive Tailwind CSS layout
+
+shadcn/ui components
+
+Desktop, tablet, and mobile-friendly customer views
+
+Keyboard-accessible form controls
+
+Labels for form fields
+
+Light and dark themes
+
+Tech Stack
+
+Next.js
+
+React
+
+TypeScript
+
+Tailwind CSS
+
+shadcn/ui
+
+TanStack Query
+
+dnd-kit
+
+Lucide React
+
+ESLint
+
+Getting Started
+
+Prerequisites
+
+Node.js 18+
+
+npm
+
+Installation
+
+git clone https://github.com/Rahulkumar-RP/CRM-Dashboard.git
+cd CRM-Dashboard
+npm install
+
+Run the development server
+
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000 in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Production build
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+npm run build
 
-## Learn More
+Start production server
 
-To learn more about Next.js, take a look at the following resources:
+npm start
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Project Structure
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+CRM-Dashboard/
+├── app/
+│   ├── globals.css
+│   ├── layout.tsx
+│   └── page.tsx
+├── components/
+│   ├── customer-table.tsx
+│   └── ui/
+├── hooks/
+│   └── use-customers.ts
+├── lib/
+├── types/
+├── data/
+├── public/
+├── package.json
+└── README.md
 
-## Deploy on Vercel
+Deployment
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+This project is ready to be deployed as a Next.js application on Vercel.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Build command:
+
+npm run build
+
+The application uses port 3000 for local development.
+
+Repository
+
+GitHub: https://github.com/Rahulkumar-RP/CRM-Dashboard
+
+License
+
+This project was created for an assignment/demo purpose.
